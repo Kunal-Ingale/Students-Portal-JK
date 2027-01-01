@@ -81,21 +81,39 @@ pipeline{
             }
         }
 
-        stage('Push Images to Docker Hub') {
-    when {
-        expression {
-            env.GIT_BRANCH == 'origin/main'
+        stage('Application Health Check') {
+            steps {
+            timeout(time: 2, unit: 'MINUTES') {
+            retry(5) {
+                sleep 5
+
+                sh '''
+                    echo "Checking Frontend"
+                    curl -fsS --max-time 5 http://localhost:8081 > /dev/null
+
+                    echo "Checking Backend and Database"
+                    curl -fsS --max-time 5 http://localhost:3500/health
+                '''
+            }
         }
     }
+}
 
-    steps {
-        withCredentials([
+        stage('Push Images to Docker Hub') {
+            when {
+            expression {
+            env.GIT_BRANCH == 'origin/main'
+            }
+              }
+
+          steps {
+          withCredentials([
             usernamePassword(
                 credentialsId: 'dockerhub-credentials',
                 usernameVariable: 'DOCKER_USER',
                 passwordVariable: 'DOCKER_TOKEN'
             )
-        ]) {
+            ]) {
             sh '''
                 set +x
 
@@ -112,7 +130,7 @@ pipeline{
 
                 docker push ${DOCKERHUB_USER}/student-frontend:${IMAGE_TAG}
             '''
-        }
+            }
     }
 }
         }

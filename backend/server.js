@@ -175,6 +175,22 @@ const ensureTables = async (db) => {
       }
     });
 
+    app.get('/health', async (req, res) => {
+    try {
+        await pool.query('SELECT 1');
+
+        res.status(200).json({
+            status: 'healthy',
+            database: 'connected'
+        });
+    } catch (error) {
+        res.status(503).json({
+            status: 'unhealthy',
+            database: 'disconnected'
+        });
+    }
+   });
+
     app.post('/addteacher', async (req, res) => {
       try {
         const lastTeacherID = await getLastTeacherID();
