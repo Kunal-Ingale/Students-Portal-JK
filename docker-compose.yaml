@@ -1,0 +1,56 @@
+# version: '3.9'
+
+services:
+  db:
+    image: student-db:latest
+    container_name: database
+    environment:
+      MYSQL_ROOT_PASSWORD: mysql123
+      MYSQL_DATABASE: school
+
+    volumes:
+      - mysql-data:/var/lib/mysql
+    restart: unless-stopped
+    ports:
+      - "3306:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-pmysql123"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+
+  backend:
+    container_name: backend
+    image: student-backend:latest
+    ports:
+      - "3500:3500"
+    environment:
+      host: db
+      user: root
+      password: mysql123
+      database: school
+    depends_on:
+      db:
+        condition: service_healthy
+
+
+  frontend:
+    container_name: frontend-react
+    # build:
+    #   context: frontend/
+      # args:
+      #   REACT_APP_API_BASE_URL: http://localhost:3500
+    image: student-frontend:latest
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    depends_on:
+      backend:
+        condition: service_started
+    environment:
+      NODE_ENV: production
+
+volumes:
+  mysql-data:
+
