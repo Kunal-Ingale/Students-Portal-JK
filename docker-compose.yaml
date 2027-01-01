@@ -44,7 +44,7 @@ services:
     image: student-frontend:latest
     restart: unless-stopped
     ports:
-      - "8080:80"
+      - "8081:80"   #Jenkins Running on 8080 locally
     depends_on:
       backend:
         condition: service_started

@@ -47,8 +47,18 @@ pipeline{
 
                 docker images --filter "reference=student-*"
             '''
-    }
-}
+            }
+        }
+
+        stage('Start Apps'){
+            steps{
+                sh '''
+                docker compose up -d
+                docker compose ps
+
+                '''
+            }
+        }
 
 
 
