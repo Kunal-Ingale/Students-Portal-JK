@@ -15,8 +15,8 @@ pipeline{
                     docker --version
                     docker compose version
                     docker ps
-                    echo "Current Branch: ${env.GIT_BRANCH}"
                 '''
+                
                 script {
                 env.IMAGE_TAG = sh(
                 script: 'git rev-parse --short HEAD',
@@ -25,6 +25,8 @@ pipeline{
                 }
 
             echo "Image Version: ${env.IMAGE_TAG}"
+            echo "Current Branch: ${env.GIT_BRANCH}"      
+
             }
             
 
