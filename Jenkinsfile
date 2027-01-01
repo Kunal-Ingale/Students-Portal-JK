@@ -15,6 +15,7 @@ pipeline{
                     docker --version
                     docker compose version
                     docker ps
+                    echo "Current Branch: ${env.GIT_BRANCH}"
                 '''
                 script {
                 env.IMAGE_TAG = sh(
@@ -78,9 +79,40 @@ pipeline{
             }
         }
 
-
-
+        stage('Push Images to Docker Hub') {
+    when {
+        expression {
+            env.GIT_BRANCH == 'origin/main'
+        }
     }
 
+    steps {
+        withCredentials([
+            usernamePassword(
+                credentialsId: 'dockerhub-credentials',
+                usernameVariable: 'DOCKER_USER',
+                passwordVariable: 'DOCKER_TOKEN'
+            )
+        ]) {
+            sh '''
+                set +x
 
+               DOCKER_CONFIG=$(mktemp -d)
+               export DOCKER_CONFIG
+                trap 'rm -rf "$DOCKER_CONFIG"' EXIT
+
+                echo "$DOCKER_TOKEN" | docker login \
+                -u "$DOCKER_USER" --password-stdin
+
+                docker push ${DOCKERHUB_USER}/student-db:${IMAGE_TAG}
+
+                docker push ${DOCKERHUB_USER}/student-backend:${IMAGE_TAG}
+
+                docker push ${DOCKERHUB_USER}/student-frontend:${IMAGE_TAG}
+            '''
+        }
+    }
 }
+        }
+
+        }
