@@ -3,7 +3,7 @@
 services:
   db:
     image: student-db:latest
-    container_name: database
+    # container_name: database
     environment:
       MYSQL_ROOT_PASSWORD: mysql123
       MYSQL_DATABASE: school
@@ -11,8 +11,8 @@ services:
     volumes:
       - mysql-data:/var/lib/mysql
     restart: unless-stopped
-    ports:
-      - "3306:3306"
+    # ports:
+    #   - "3306:3306"
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-pmysql123"]
       interval: 10s
@@ -21,7 +21,7 @@ services:
 
 
   backend:
-    container_name: backend
+    # container_name: backend
     image: student-backend:latest
     ports:
       - "3500:3500"
@@ -36,7 +36,7 @@ services:
 
 
   frontend:
-    container_name: frontend-react
+    # container_name: frontend-react   Docker Compose will automatically generate names.
     # build:
     #   context: frontend/
       # args:
@@ -44,7 +44,7 @@ services:
     image: student-frontend:latest
     restart: unless-stopped
     ports:
-      - "8080:80"
+      - "8081:80"   #Jenkins Running on 8080 locally
     depends_on:
       backend:
         condition: service_started
