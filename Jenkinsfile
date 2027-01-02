@@ -93,6 +93,9 @@ pipeline{
 
                     echo "Checking Backend and Database"
                     curl -fsS --max-time 5 http://localhost:3500/health
+
+                    echo "Checking Nginx Reverse Proxy"
+                    curl -fsS --max-time 5 http://localhost:8081/api/health
                 '''
             }
         }
